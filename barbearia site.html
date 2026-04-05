@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Barbearia Estilo</title>
+  <style>
+    :root {
+      --bg: #111;
+      --text: #fff;
+      --card: #1a1a1a;
+      --accent: #00ffcc;
+      --accent2: #00ccaa;
+    }
+    .light {
+      --bg: #f5f5f5;
+      --text: #111;
+      --card: #fff;
+      --accent: #007f66;
+      --accent2: #005f51;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #000, #1a1a1a);
+      color: var(--text);
+      text-align: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: all .35s ease;
+      background: radial-gradient(circle at 30% 20%, rgba(0,255,204,0.12), transparent 42%), #000;
+    }
+    body.light { background: radial-gradient(circle at 30% 20%, rgba(0,127,102,0.22), transparent 42%), #f5f5f5; }
+
+    h1 { color: var(--accent); margin-bottom: 8px; letter-spacing: 0.5px; font-size: 2rem; }
+    h2 { margin: 0 0 16px; font-weight: 400; }
+
+    .banner {
+      margin: 0 auto 14px;
+      padding: 14px 16px;
+      max-width: 440px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(0,255,204,0.35);
+      backdrop-filter: blur(4px);
+      animation: dropin .5s ease;
+    }
+    .banner p { margin: 8px 0; font-size: 0.95rem; }
+
+    .container {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      max-width: 420px;
+      margin: 0 auto 18px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    input[type=text], select, button {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 1rem;
+      transition: all .28s ease;
+      background: rgba(0,0,0,0.17);
+      color: var(--text);
+    }
+    .light input[type=text], .light select, .light button {
+      background: rgba(255,255,255,0.84);
+      color: #111;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    input[type=text]:focus,
+    select:focus,
+    button:focus { outline: none; box-shadow: 0 0 0 4px rgba(0,255,204,0.18); }
+
+    button {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover { background: var(--accent2); color: #fff; }
+
+    .result {
+      margin-top: 18px;
+      font-size: 1.2rem;
+      color: var(--accent);
+      min-height: 28px;
+      transition: all .3s ease;
+    }
+    .result.success { color: #7bff9b; }
+    .result.error { color: #ff7f7f; }
+
+    .tips { margin-top: 8px; font-size: 0.88rem; opacity: .85; }
+
+    .theme {
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    .theme button {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      min-width: 120px;
+    }
+
+    @keyframes dropin {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body id="page">
+
+  <div class="banner">
+    <h1>💈 Barbearia Estilo</h1>
+    <p>Entre com seu nome para uma experiência personalizada.</p>
+    <input type="text" id="nome" placeholder="Seu nome">
+    <button onclick="iniciar()">Começar</button>
+    <p class="tips">Ao iniciar, você verá instruções específicas e preço recomendado.</p>
+  </div>
+
+  <div class="theme">
+    <span>Tema:</span>
+    <button onclick="trocarTema()">Alternar Claro/Escuro</button>
+  </div>
+
+  <div class="container">
+    <h2 id="saudacao">Escolha seu corte</h2>
+    <select id="corte" onchange="showTip()">
+      <option value="">-- Selecione um corte --</option>
+      <option value="low">Low Fade</option>
+      <option value="mid">Mid Fade</option>
+      <option value="americano">Americano</option>
+      <option value="social">Social</option>
+      <option value="moicano">Moicano</option>
+    </select>
+    <div class="tips" id="dicas">Dica: O estilo Low Fade é ideal para visuais modernos.</div>
+
+    <button onclick="calcularPreco()">Ver preço</button>
+    <div class="resultado" id="resultado"></div>
+  </div>
+
+  <script>
+    let nomeUsuario = "";
+
+    function iniciar() {
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) {
+        document.getElementById("resultado").className = "resultado error";
+        document.getElementById("resultado").innerText = "Digite seu nome antes de começar.";
+        return;
+      }
+      nomeUsuario = nome;
+      document.getElementById("saudacao").innerText = `Bem-vindo, ${nomeUsuario}!`;
+      document.getElementById("resultado").className = "resultado success";
+      document.getElementById("resultado").innerText = `Tudo pronto, ${nomeUsuario}! Escolha um corte para ver o preço.`;
+    }
+
+    function trocarTema() {
+      document.getElementById("page").classList.toggle("light");
+    }
+
+    function showTip() {
+      const corte = document.getElementById("corte").value;
+      const dicas = document.getElementById("dicas");
+      const info = {
+        low: "Low Fade: corte suave nas laterais, perfeito para textura.",
+        mid: "Mid Fade: equilíbrio entre clássico e moderno.",
+        americano: "Americano: corte uniforme, bom para atualizações simples.",
+        social: "Social: ideal para ambientes profissionais.",
+        moicano: "Moicano: ousado, deixe secar e modele com cera."
+      };
+      dicas.innerText = corte ? info[corte] : "Dica: O estilo Low Fade é ideal para visuais modernos.";
+    }
+
+    function calcularPreco() {
+      const corte = document.getElementById("corte").value;
+      let preco = 0;
+      if (!nomeUsuario) {
+        document.getElementById("resultado").className = "resultado error";
+        document.getElementById("resultado").innerText = "Por favor, clique em Começar e informe seu nome primeiro.";
+        return;
+      }
+      switch(corte) {
+        case "low": preco = 30; break;
+        case "mid": preco = 25; break;
+        case "americano": preco = 27; break;
+        case "social": preco = 15; break;
+        case "moicano": preco = 20; break;
+      }
+      if (!preco) {
+        document.getElementById("resultado").className = "resultado error";
+        document.getElementById("resultado").innerText = "Escolha um corte válido!";
+        return;
+      }
+
+      const desconto = preco >= 25 ? 0.1 : 0;
+      const total = (preco * (1 - desconto)).toFixed(2);
+      const mensagem = desconto
+        ? `💰 ${nomeUsuario}, ${corteToLabel(corte)}: R$ ${preco}, com 10% de desconto: R$ ${total}`
+        : `💰 ${nomeUsuario}, ${corteToLabel(corte)}: R$ ${total}`;
+
+      document.getElementById("resultado").className = "resultado success";
+      document.getElementById("resultado").innerText = mensagem;
+    }
+
+    function corteToLabel(corte) {
+      const map = { low: "Low Fade", mid: "Mid Fade", americano: "Americano", social: "Social", moicano: "Moicano" };
+      return map[corte] || "Corte";
+    }
+  </script>
+
+</body>
+</html>
